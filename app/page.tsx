@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { ModeToggle } from "@/components/mode-toggle";
 import { parseMarkdown } from "@/lib/parser";
 import { renderAST } from "@/lib/renderer";
 import { ASTNode } from "@/lib/types";
@@ -57,14 +58,12 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
         if (!sourceEl || !targetEl) return;
 
-        // Prevent recursive scrolling
         if (isScrolling.current) return;
         isScrolling.current = true;
 
         const percentage = sourceEl.scrollTop / (sourceEl.scrollHeight - sourceEl.clientHeight);
         targetEl.scrollTop = percentage * (targetEl.scrollHeight - targetEl.clientHeight);
 
-        // Reset lock after a short delay
         setTimeout(() => {
             isScrolling.current = false;
         }, 50);
@@ -75,38 +74,32 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
         setParsed(ast);
     };
 
+    const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+
     const handleDownloadPDF = async () => {
-        const element = document.getElementById('pdf-content');
-        if (!element) return;
+        if (!parsed) return;
         
         try {
-            const html2canvas = (await import('html2canvas')).default;
-            const jsPDF = (await import('jspdf')).default;
-
-            const canvas = await html2canvas(element, {
-                scale: 2,
-                useCORS: true,
-                logging: false,
-                backgroundColor: '#ffffff',
-                windowWidth: element.scrollWidth,
-                windowHeight: element.scrollHeight
-            });
-
-            const imgData = canvas.toDataURL('image/png');
-            const pdf = new jsPDF({
-                orientation: 'portrait',
-                unit: 'px',
-                format: [canvas.width, canvas.height]
-            });
-
-            pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
-            pdf.save('markdown-preview.pdf');
+            setIsGeneratingPdf(true);
+            const { pdf } = await import('@react-pdf/renderer');
+            const { MarkdownPDF } = await import('@/lib/pdf-renderer');
+            
+            const blob = await pdf(<MarkdownPDF ast={parsed} />).toBlob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'markdown-preview.pdf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
         } catch (error) {
             console.error('Error generating PDF:', error);
+        } finally {
+            setIsGeneratingPdf(false);
         }
     };
 
-    // Auto-parse on load and input change
     useEffect(() => {
         handleParse();
     }, [input]);
@@ -121,8 +114,21 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
                     <h1 className="text-lg font-semibold tracking-tight">Custom Markdown Parser</h1>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Button onClick={handleDownloadPDF} size="sm" variant="outline">
-                        Download PDF
+                    <ModeToggle />
+                    <Button 
+                        onClick={handleDownloadPDF} 
+                        size="sm" 
+                        variant="default"
+                        disabled={isGeneratingPdf}
+                    >
+                        {isGeneratingPdf ? (
+                            <>
+                                <span className="mr-2 h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                                Generating...
+                            </>
+                        ) : (
+                            'Download PDF'
+                        )}
                     </Button>
                 </div>
             </header>
@@ -174,10 +180,10 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
                         <div 
                             ref={previewRef}
                             onScroll={() => handleScroll('preview')}
-                            className="flex-1 overflow-auto p-6"
+                            className="flex-1 overflow-auto p-8 bg-background"
                         >
                             {activeTab === 'preview' && parsed && (
-                                <div id="pdf-content" className="prose prose-sm dark:prose-invert max-w-none">
+                                <div id="pdf-content" className="max-w-[900px] mx-auto text-[16px] leading-[1.5] text-foreground">
                                     {renderAST(parsed)}
                                 </div>
                             )}

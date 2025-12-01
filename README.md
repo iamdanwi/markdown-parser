@@ -11,10 +11,15 @@ A powerful, custom-built Markdown parser and editor built with Next.js 16. This 
   - Headings (H1-H6)
   - Paragraphs
   - Bold (`**text**`) & Italic (`*text*`)
+  - Strikethrough (`~~text~~`)
   - Unordered Lists
   - Links (`[text](url)`)
   - Inline Code (`` `code` ``)
   - Fenced Code Blocks (\`\`\`)
+  - Images (`![alt](src)`)
+  - Task Lists
+  - Blockquotes
+  - Horizontal Rules
 
 ### 2. Advanced Editor UI
 - **Split View**: Resizable split-pane layout for simultaneous editing and previewing.
@@ -59,7 +64,8 @@ A powerful, custom-built Markdown parser and editor built with Next.js 16. This 
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/dainwi/markdown-parser.git
+   cd markdown-parser
    ```
 
 2. **Install dependencies**

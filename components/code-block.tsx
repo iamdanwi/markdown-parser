@@ -18,21 +18,18 @@ export function CodeBlock({ language, value }: CodeBlockProps) {
   };
 
   return (
-    <div className="relative my-6 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-50 shadow-sm">
-      <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/50 px-4 py-2">
-        <span className="text-xs font-medium text-zinc-400 font-mono">
-          {language || "text"}
-        </span>
+    <div className="relative group my-4 rounded-md bg-muted border border-border">
+      <div className="absolute right-2 top-2 opacity-0 transition-opacity group-hover:opacity-100">
         <button
           onClick={onCopy}
-          className="inline-flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-800 hover:text-zinc-50 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-700"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-background/80 border border-border text-muted-foreground hover:text-foreground transition-all shadow-sm backdrop-blur-sm"
           aria-label="Copy code"
         >
           {copied ? <Check size={14} /> : <Copy size={14} />}
         </button>
       </div>
       <div className="overflow-x-auto p-4">
-        <pre className="font-mono text-sm leading-relaxed">
+        <pre className="font-mono text-[85%] leading-[1.45]">
           <code>{value}</code>
         </pre>
       </div>

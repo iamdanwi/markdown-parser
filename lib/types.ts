@@ -1,4 +1,4 @@
-export type NodeType = 'root' | 'heading' | 'paragraph' | 'text' | 'bold' | 'italic' | 'link' | 'code-inline' | 'code-block' | 'list' | 'list-item';
+export type NodeType = 'root' | 'heading' | 'paragraph' | 'text' | 'bold' | 'italic' | 'strikethrough' | 'link' | 'image' | 'code-inline' | 'code-block' | 'list' | 'list-item' | 'task-list-item' | 'blockquote' | 'horizontal-rule';
 
 export interface ASTNode {
     type: NodeType;
@@ -7,4 +7,8 @@ export interface ASTNode {
     level?: number;
     language?: string;
     href?: string;
+    src?: string;
+    alt?: string;
+    checked?: boolean;
+    ordered?: boolean;
 }
